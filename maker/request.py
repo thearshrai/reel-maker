@@ -34,6 +34,24 @@ def from_issue(body):
     return page, prompt
 
 
+SURPRISE = ('surprise', 'random', 'any animal', 'anything', 'you pick', 'your pick', 'idk')
+SHOW = {'dinosaur': 'T. rex', 'whale': 'blue whale', 'eel': 'electric eel'}
+
+
+def zoo_animal(prompt):
+    """the animal the prompt names, "" for surprise me, None if we can't draw it"""
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    sp = importlib.util.spec_from_file_location("animals", os.path.join(here, "zoo", "animals.py"))
+    A = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(A)
+    a = A.find(prompt)
+    if a:
+        return a, A
+    p = prompt.lower()
+    return ("" if any(w in p for w in SURPRISE) else None), A
+
+
 def main():
     ev = os.environ.get("EVENT", "workflow_dispatch")
     if ev == "issues":
@@ -45,7 +63,7 @@ def main():
         num = 0
     prompt = prompt[:1500]
     if not prompt:
-        prompt = "surprise me" if page == "bonjoops" else "how a giraffe is built"
+        prompt = "surprise me"
     stamp = time.strftime("%Y%m%d-%H%M", time.gmtime())
     rid = f"{stamp}-{slugify(prompt, 28)}"
     req = dict(page=page, prompt=prompt, issue=num, id=rid, slug=rid,
@@ -53,6 +71,19 @@ def main():
     os.makedirs("work", exist_ok=True)
     json.dump(req, open("work/request.json", "w"), ensure_ascii=False, indent=1)
     print(json.dumps(req, ensure_ascii=False))
+    ok = "yes"
+    if page == "zoo-body":
+        a, A = zoo_animal(prompt)
+        if a is None:
+            ok = "no"
+            names = ", ".join(sorted(SHOW.get(k, k) for k in A.A))
+            open("work/nope.txt", "w").write(
+                "I can't draw that animal yet, so I didn't make a reel.\n\n"
+                f"Animals I can build: {names}.\n\n"
+                "Try again with one of these, or write \"surprise me\".")
+            print("no animal I can draw in:", prompt)
+    if os.environ.get("GITHUB_OUTPUT"):
+        open(os.environ["GITHUB_OUTPUT"], "a").write(f"ok={ok}\n")
 
 
 if __name__ == "__main__":

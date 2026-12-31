@@ -133,7 +133,8 @@ def fallback(animal, start, name=None):
 
 
 def fix(raw, animal, start, feats, need=4):
-    name = clean_text(raw.get('name') or animal, 30).lower() or animal
+    name = clean_text(raw.get('name') or animal, 30) or animal
+    name = name if name[:1].isupper() else name.lower()
     beats = []
     t = A.get(animal)
     for b in raw.get('beats', [])[:10]:
@@ -205,30 +206,47 @@ def fix(raw, animal, start, feats, need=4):
     return dict(name=name, title=clean_text(raw.get('title'), 60) or f'How a {name} is built', beats=beats, caption=cap, comment=com)
 
 
-def write(prompt, use_ai=True):
-    """returns the checked spec for make.py"""
+SURPRISE = ('surprise', 'random', 'any animal', 'anything', 'you pick', 'your pick', 'idk')
+
+
+class NoAnimal(Exception):
+    pass
+
+
+def pick_animal(prompt, used=()):
+    """the animal the prompt asks for; "surprise me" or an empty prompt picks one not made yet"""
     animal = A.find(prompt)
-    first_try = animal
-    names = sorted(A.A)
-    raw = None
-    if use_ai:
-        from brain import ask
-        guess = animal or 'giraffe'
-        start = A.start_for(guess)
-        feats = [f[0] for f in A.A[guess].get('feat', [])] if animal else sorted({f[0] for v in A.A.values() for f in v.get('feat', [])})
-        try:
-            raw = ask(SYSTEM, user_msg(prompt, animal, start, feats), schema(names))
-        except Exception as e:
-            print('script writer failed, using the plain script:', e)
-        if raw and not animal:
-            animal = A.find(raw.get('name', '')) or (raw.get('looks_like') if raw.get('looks_like') in A.A else None)
-    animal = animal or 'giraffe'
+    if animal:
+        return animal
+    p = (prompt or '').lower().strip()
+    if not p or any(w in p for w in SURPRISE):
+        from .bank import S
+        left = [a for a in S if a not in used] or list(S)
+        return random.choice(left)
+    raise NoAnimal(prompt)
+
+
+def write(prompt, use_ai=False, used=()):
+    """returns the checked spec for make.py. Our checked script for the animal is used first;
+    the free AI only writes when asked to (use_ai) and the animal has no checked script."""
+    from .bank import get as bank_get
+    animal = pick_animal(prompt, used)
     start = A.start_for(animal)
     feats = [f[0] for f in A.A[animal].get('feat', [])]
-    spec = fix(raw, animal, start, feats) if raw else None
+    spec = None
+    raw = bank_get(animal)
+    if raw:
+        spec = fix(dict(raw, title=f"How {an(raw['name'])} {raw['name']} is built"), animal, start, feats, 1)
+    if spec is None and use_ai:
+        from brain import ask
+        try:
+            raw = ask(SYSTEM, user_msg(prompt, animal, start, feats), schema(sorted(A.A)))
+            spec = fix(raw, animal, start, feats)
+        except Exception as e:
+            print('script writer failed, using the plain script:', e)
     if spec is None:
         print('using the plain script for', animal)
-        spec = fix(fallback(animal, start, first_try), animal, start, feats, 1)
+        spec = fix(fallback(animal, start), animal, start, feats, 1)
     pred = next((b['thing'] for b in spec['beats'] if b['act'] == 'danger'), None)
     spec.update(animal=animal, start=start, predator=pred or '')
     return spec

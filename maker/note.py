@@ -13,7 +13,7 @@ def started():
         page = {"zoo-body": "Zoo Body", "bonjoops": "Bonjoops"}.get(r["page"], r["page"])
     except Exception:
         pass
-    mins = "25 to 35" if page == "Zoo Body" else "10 to 15"
+    mins = "10 to 15" if page == "Zoo Body" else "5 to 8"
     print(f"Making your {page} reel now. It takes about {mins} minutes.\n\n"
           f"When it's done, it shows here and on your page: {SITE}")
 
@@ -35,7 +35,10 @@ def result():
         print(f"Your reel is ready on your page: {SITE}")
         return
     vid = SITE + r["video"]
-    lines = [f"Your reel is ready: **{r.get('title', 'reel')}** ({r.get('seconds', '?')} s)", "",
+    lines = [f"Your reel is ready: **{r.get('title', 'reel')}** ({r.get('seconds', '?')} s)", ""]
+    if r.get("note"):
+        lines += [r["note"], ""]
+    lines += [
              f"Watch or save it: {vid}", "", f"All your reels: {SITE}"]
     if os.environ.get("PAGES") not in ("success", None, ""):
         lines += ["", "The page is still updating, so the link may need a minute."]

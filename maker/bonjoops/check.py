@@ -42,7 +42,62 @@ BANK = [
          max_fr="L'addition, s'il vous plaît !", max_en="The bill, please!",
          other_fr="Deux plus deux ? Tu as dix secondes !", other_en="Two plus two? You have ten seconds!",
          punch="He wanted to pay. He got a maths test.", question="Two plus two: comment the answer in French!"),
+    dict(word='dessert', word_en='dessert', trap='désert', trap_en='desert', emoji_word='\U0001f370', emoji_trap='\U0001f3dc\ufe0f',
+         scene='dining', other='PAPA', hook='One letter between cake and the Sahara', keys=['cake', 'sahara', 'sand'],
+         max_fr="On mange le désert ?", max_en="Shall we eat the desert?",
+         other_fr="Le désert ? Tu veux manger du sable ?", other_en="The desert? You want to eat sand?",
+         punch="He wanted cake. He got the Sahara.", question="Dessert or désert: which one has sand?"),
+    dict(word='pain', word_en='bread', trap='bain', trap_en='bath', emoji_word='\U0001f956', emoji_trap='\U0001f6c1',
+         scene='street', other='MADAME', hook='One letter turned his bread into a bath', keys=['bakery', 'baguette', 'boulangerie'],
+         max_fr="Un bain, s'il vous plaît !", max_en="A bath, please!",
+         other_fr="Un bain ? Ici, c'est une boulangerie !", other_en="A bath? This is a bakery!",
+         punch="He wanted a baguette. He asked for a bath.", question="Pain or bain: which one can you eat?"),
+    dict(word='mer', word_en='sea', trap='mère', trap_en='mother', emoji_word='\U0001f30a', emoji_trap='\U0001f469',
+         scene='entry', other='PAPA', hook='In French, the sea and your mom sound the same', keys=['mom', 'mum', 'beach', 'ocean', 'maman'],
+         max_fr="Je veux voir la mer !", max_en="I want to see the sea!",
+         other_fr="Ta mère ? Elle est dans la cuisine !", other_en="Your mom? She's in the kitchen!",
+         punch="He wanted the beach. He got his mom.", question="Mer or mère: which one has fish?"),
+    dict(word='bibliothèque', word_en='library', trap='librairie', trap_en='bookshop', emoji_word='\U0001f4da', emoji_trap='\U0001f4b6',
+         scene='street', other='MADAME', hook='Free books in France? Not at the librairie', keys=['book', 'books', 'library', 'livre'],
+         max_fr="C'est la librairie ? Je prends dix livres !", max_en="Is this the bookshop? I'll take ten books!",
+         other_fr="Dix livres ? Ça fait cent cinquante euros !", other_en="Ten books? That's 150 euros!",
+         punch="He thought the books were free. They were not.", question="Bibliothèque or librairie: where are books free?"),
+    dict(word='endroit', word_en='place', trap='location', trap_en='rent', emoji_word='\U0001f4cd', emoji_trap='\U0001f3e0',
+         scene='door', other='MADAME', hook='Never ask for the location in France', keys=['location', 'rent', 'apartment', 'house'],
+         max_fr="C'est quoi, la location ?", max_en="What's the rent?",
+         other_fr="La location ? Neuf cents euros par mois !", other_en="The rent? 900 euros a month!",
+         punch="He wanted directions. He got a lease.", question="Location in French: a place or rent?"),
+    dict(word='à vos souhaits', word_en='bless you', trap='je vous blesse', trap_en='I hurt you', emoji_word='\U0001f927', emoji_trap='\U0001f915',
+         scene='street', other='MADAME', hook='Saying bless you in French be like', keys=['bless', 'sneeze', 'blesser', 'atchoum'],
+         max_fr="Je vous blesse !", max_en="I hurt you!",
+         other_fr="Vous me blessez ? Au secours !", other_en="You're hurting me? Help!",
+         punch="She sneezed. He confessed to a crime.", question="How do you say bless you in French?"),
+    dict(word='voiture', word_en='car', trap='car', trap_en='bus', emoji_word='\U0001f697', emoji_trap='\U0001f68c',
+         scene='street', other='PAPA', hook='Your car in France is... a bus?', keys=['car', 'bus', 'drive'],
+         max_fr="Regarde mon car !", max_en="Look at my coach!",
+         other_fr="Ton car ? Tu conduis un bus ?", other_en="Your coach? You drive a bus?",
+         punch="He bought a car. In French, he bought a bus.", question="Voiture or car: which one is yours?"),
+    dict(word='pain au chocolat', word_en='chocolate pastry', trap='chocolatine', trap_en='the same pastry', emoji_word='\U0001f950', emoji_trap='\U0001f36b',
+         scene='street', other='MADAME', hook='This word splits France in two', keys=['croissant', 'pastry', 'chocolate', 'chocolatine'],
+         max_fr="Un pain au chocolat, s'il vous plaît !", max_en="A chocolate bread, please!",
+         other_fr="Ici, on dit chocolatine !", other_en="Here, we say chocolatine!",
+         punch="Same pastry. Two names. One war.", question="Pain au chocolat or chocolatine: which team are you?"),
+    dict(word="j'ai chaud", word_en="I'm hot", trap='je suis chaud', trap_en="I'm up for it", emoji_word='\U0001f975', emoji_trap='\U0001f4aa',
+         scene='street', other='PAPA', hook="Saying I'm hot in French be like", keys=['hot', 'chaud', 'summer', 'heat'],
+         max_fr="Je suis chaud !", max_en="I'm up for it!",
+         other_fr="Super ! On court dix kilomètres !", other_en="Great! We're running ten kilometers!",
+         punch="He wanted a fan. He got a marathon.", question="J'ai chaud or je suis chaud: which one means you're hot?"),
+    dict(word="je t'aime", word_en='I love you', trap="je t'aime bien", trap_en='I like you... a bit', emoji_word='\u2764\ufe0f', emoji_trap='\U0001f642',
+         scene='entry', other='PAPA', hook='Adding one word to I love you in French', keys=['love', 'aime', 'dad', 'papa'],
+         max_fr="Je t'aime bien, Papa !", max_en="I like you, Dad!",
+         other_fr="Bien ? Seulement bien ?!", other_en="Like? Only like?!",
+         punch="One word. Dad is still upset.", question="Je t'aime or je t'aime bien: which one do you say to Mom?"),
 ]
+KEYS = {'avocat': ['lawyer', 'avocado', 'guacamole'], 'poisson': ['fish', 'poison', 'restaurant'], 'cheveux': ['hair', 'horse', 'grandma'],
+        'glace': ['ice cream', 'mirror'], 'pêche': ['peach', 'fishing'], 'vol': ['flight', 'plane', 'airport', 'theft'],
+        "l'addition": ['bill', 'check', 'pay', 'math']}
+for b in BANK:
+    b.setdefault('keys', KEYS.get(b['word'], []))
 
 SYSTEM = """You write tiny comedy scripts for "Bonjoops", an Instagram page that teaches beginner French with a flat cartoon.
 FORMAT "one word, two meanings": MAX (an English speaker learning French) uses a French word. Another person (MADAME, PAPA or MAMIE)
@@ -122,20 +177,31 @@ def fix(r):
     return d
 
 
-def from_bank(prompt):
-    p = plain(prompt)
+def from_bank(prompt, used=()):
+    """the story the prompt asks for (a French word, its meaning or a topic); else one not made yet"""
+    p = ' ' + re.sub(r"[^a-z0-9' ]+", ' ', plain(prompt)) + ' '
+    best, score = None, 0
     for b in BANK:
-        if plain(b['word']).strip("l'") in p or plain(b['trap']) in p or b['word_en'] in p or b['trap_en'] in p:
-            return dict(b)
-    return dict(random.choice(BANK))
+        words = [b['word'], b['trap'], b['word_en'], b['trap_en']] + b.get('keys', [])
+        sc = max((len(w) for w in (plain(x).strip() for x in words) if len(w) > 2 and re.search(r"[ ']" + re.escape(w) + r"s? ", p)), default=0)
+        if sc > score:
+            best, score = b, sc
+    if best:
+        return dict(best)
+    left = [b for b in BANK if b['word'] not in used] or BANK
+    return dict(random.choice(left))
 
 
-def write(prompt, use_ai=True):
+def write(prompt, use_ai=False, used=()):
+    """our checked stories first; the free AI only when asked to (use_ai) and no story fits"""
+    p = (prompt or '').lower()
+    b = from_bank(prompt, used)
+    hit = any(plain(w) in plain(p) for w in [b['word'], b['trap'], b['word_en'], b['trap_en']] + b.get('keys', []))
     raw = None
-    if use_ai and not re.fullmatch(r'\s*(surprise me|random|anything)?\s*', prompt.lower()):
+    if use_ai and not hit and not re.fullmatch(r'\s*(surprise me|random|anything)?\s*', p):
         from brain import ask
         import json
-        ex = '\n'.join(json.dumps({k: v for k, v in b.items()}, ensure_ascii=False) for b in BANK[:3])
+        ex = '\n'.join(json.dumps({k: v for k, v in x.items() if k != 'keys'}, ensure_ascii=False) for x in BANK[:3])
         user = (f'Request from the page owner: "{prompt}"\nWrite one story as JSON. If the request names a French word, use it. '
                 f'If it names a situation, find a good French word with two meanings for it.')
         try:
@@ -144,6 +210,6 @@ def write(prompt, use_ai=True):
             print('script writer failed, using a story from our bank:', e)
     spec = fix(raw) if raw else None
     if spec is None:
-        print('using a story from our bank')
-        spec = fix(from_bank(prompt))
+        spec = fix(b)
+        spec['matched'] = hit
     return spec

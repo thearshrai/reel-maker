@@ -1,6 +1,6 @@
 #!/bin/bash
 # Gets the free tools on the GitHub computer. Every piece is open source and free.
-# bash maker/setup.sh [system|python|voice|writer|all]
+# bash maker/setup.sh [system|python|blender|voice|writer|all]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 MODELS="${REEL_MODELS:-$HOME/.cache/reel-models}"
@@ -18,7 +18,12 @@ if [ "$PART" = python ] || [ "$PART" = all ]; then
   python -m pip install -q --upgrade pip
   python -m pip install --progress-bar off -r maker/requirements.txt 2>&1 | grep -E "^(Successfully|ERROR)" || true
   python -m pip install -q --no-deps kokoro-onnx==0.4.9
-  python -c "import bpy, numpy, cv2; print('blender', bpy.app.version_string, 'numpy', numpy.__version__)"
+  python -c "import numpy, cv2; print('numpy', numpy.__version__, 'opencv', cv2.__version__)"
+fi
+
+if [ "$PART" = blender ] || [ "$PART" = all ]; then
+  python -m pip install --progress-bar off "bpy==4.5.*" "numpy<2" 2>&1 | grep -E "^(Successfully|ERROR)" || true
+  python -c "import bpy, numpy; print('blender', bpy.app.version_string, 'numpy', numpy.__version__)"
 fi
 
 if [ "$PART" = voice ] || [ "$PART" = all ]; then

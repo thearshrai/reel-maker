@@ -25,7 +25,9 @@ h2 { font-family: Titan, sans-serif; font-weight: 400; font-size: 22px; margin: 
 .pick button[data-page=bonjoops][aria-pressed=true] { border-color: var(--blue); }
 textarea { width: 100%; min-height: 120px; resize: vertical; font: 18px/1.4 -apple-system, sans-serif; color: var(--text); background: var(--card); border: 3px solid var(--line); border-radius: 18px; padding: 14px; outline: none; }
 textarea:focus { border-color: var(--muted); }
-.ideas { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.check { min-height: 22px; margin: 8px 2px 0; font-size: 15px; font-weight: 700; color: var(--muted); }
+.check.ok { color: #2f9e44; } .check.bad { color: #e03131; }
+.ideas { max-height: 170px; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
 .ideas button { font-size: 14px; color: var(--muted); background: transparent; border: 2px solid var(--line); border-radius: 99px; padding: 6px 12px; cursor: pointer; }
 a.go { display: block; text-align: center; text-decoration: none; margin-top: 14px; font: 400 30px Titan, sans-serif; color: #1b1630; background: var(--yel); border-radius: 20px; padding: 16px; box-shadow: 0 6px 0 #b8891a; }
 a.go.off { opacity: .45; pointer-events: none; }
@@ -64,6 +66,7 @@ footer a { color: var(--muted); }
   </div>
 
   <textarea id="prompt" placeholder="" maxlength="1200"></textarea>
+  <p class="check" id="check"></p>
   <div class="ideas" id="ideas"></div>
 
   <a class="go off" id="go" href="#" target="_blank" rel="noopener">Go</a>
@@ -88,19 +91,30 @@ footer a { color: var(--muted); }
   var gh = 'https://github.com/' + owner + '/' + repo;
   document.getElementById('repo').href = gh;
 
-  var IDEAS = {
-    'zoo-body': ['how is an elephant built', 'why does a penguin waddle', 'owl that turns its head', 'how is a shark built', 'why do flamingos stand on one leg'],
-    'bonjoops': ['the word avocat', 'poisson or poison', 'ordering coffee in Paris', 'the word glace', 'surprise me']
-  };
+  var CH = { animals: [], french: [] };
   var HINT = {
     'zoo-body': 'Which animal? For example: how is a giraffe built',
-    'bonjoops': 'Which French word or moment? For example: the word avocat'
+    'bonjoops': 'Pick a word below, or write a topic, or: surprise me'
   };
-  var MINS = { 'zoo-body': '30', 'bonjoops': '15' };
+  var MINS = { 'zoo-body': '12', 'bonjoops': '6' };
   var page = localStorage.getItem('rm_page') || 'zoo-body';
   var box = document.getElementById('prompt');
   var go = document.getElementById('go');
+  var check = document.getElementById('check');
   box.value = localStorage.getItem('rm_prompt_' + page) || '';
+
+  function plain(t) { return ' ' + t.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ') + ' '; }
+  function findAnimal(t) {
+    var p = plain(t), best = null, len = 0;
+    CH.animals.forEach(function (a) {
+      a.words.forEach(function (w) {
+        var k = w.replace(/-/g, ' ');
+        if (k.length > len && new RegExp(' ' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(s|es)? ').test(p)) { best = a; len = k.length; }
+      });
+    });
+    return best;
+  }
+  function surprise(t) { return /surprise|random|anything|you pick|your pick/i.test(t); }
 
   function setPage(p) {
     page = p; localStorage.setItem('rm_page', p);
@@ -109,9 +123,12 @@ footer a { color: var(--muted); }
     box.value = localStorage.getItem('rm_prompt_' + p) || '';
     document.getElementById('mins').textContent = MINS[p];
     var ideas = document.getElementById('ideas'); ideas.innerHTML = '';
-    IDEAS[p].forEach(function (t) {
+    var list = p === 'zoo-body'
+      ? ['surprise me'].concat(CH.animals.map(function (a) { return a.name; }))
+      : ['surprise me'].concat(CH.french.map(function (f) { return f.word; }));
+    list.forEach(function (t) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = t;
-      b.onclick = function () { box.value = t; update(); };
+      b.onclick = function () { box.value = (p === 'zoo-body' && t !== 'surprise me') ? 'how is ' + (/^[aeiou]/i.test(t) ? 'an ' : 'a ') + t + ' built' : t; update(); };
       ideas.appendChild(b);
     });
     update();
@@ -120,15 +137,24 @@ footer a { color: var(--muted); }
     var t = box.value.trim();
     localStorage.setItem('rm_prompt_' + page, box.value);
     var name = page === 'zoo-body' ? 'Zoo Body' : 'Bonjoops';
+    var ok = !!t;
+    check.className = 'check'; check.textContent = '';
+    if (t && page === 'zoo-body' && CH.animals.length) {
+      var a = findAnimal(t);
+      if (a) { check.textContent = 'Animal: ' + a.name + ' \u2713'; check.className = 'check ok'; }
+      else if (surprise(t)) { check.textContent = 'I pick an animal you haven\'t made yet'; check.className = 'check ok'; }
+      else { check.textContent = 'I can\'t draw that animal yet. Pick one below.'; check.className = 'check bad'; ok = false; }
+    }
     var title = 'Reel: ' + name + ' - ' + (t.length > 60 ? t.slice(0, 57) + '...' : t);
     var body = 'page: ' + page + '\nprompt:\n' + t + '\n\n---\nMade on the reel maker page. Press Create to start.';
     go.href = gh + '/issues/new?labels=reel&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
-    go.classList.toggle('off', !t);
+    go.classList.toggle('off', !ok);
   }
   document.querySelectorAll('.pick button').forEach(function (b) { b.onclick = function () { setPage(b.dataset.page); }; });
   box.addEventListener('input', update);
   go.addEventListener('click', function () { setTimeout(loadJobs, 20000); });
   setPage(page);
+  fetch('choices.json').then(function (r) { return r.json(); }).then(function (c) { CH = c; setPage(page); }).catch(function () {});
 
   function esc(s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ago(iso) { var m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? 'just now' : m + ' min ago'; }

@@ -262,6 +262,9 @@ class Story:
         a, part = ev['act'], ev['part']
         if a in ('danger', 'defend'):
             return i, 'hunt'
+        # while the hunter is in the picture, keep the wide hunt view so it never blocks the camera
+        if s.danger and s.defend and s.danger['a'] - .1 <= t <= s.defend['hit'] + 1.3:
+            return s.beat_at(s.danger['a']), 'hunt'
         if a == 'reveal':
             return i, 'hero'
         if a == 'end':

@@ -9,19 +9,20 @@ Type a prompt on your phone, get a reel back. Free: it runs on GitHub's own comp
 2. Pick **Zoo Body** or **Bonjoops**.
 3. Type what the reel is about, or tap an idea.
 4. Press **Go**. GitHub opens with your words filled in. Press **Create**.
-5. Wait. Zoo Body takes about 30 minutes, Bonjoops about 15. The reel shows on the page, and GitHub tells you on the request too.
+5. Wait. Zoo Body takes about 12 minutes, Bonjoops about 6. The reel shows on the page, and GitHub tells you on the request too.
 6. Tap **Save video** to keep it, or **Caption** to copy the caption.
 
 Only you can start a reel. If anyone else opens a request, it is skipped.
 
 ## What makes the reel
-- **Script:** Qwen 2.5 (7B), an open AI model, running on the GitHub computer with Ollama. Nothing is sent to an outside AI.
+- **Script:** our own checked scripts: one for each of 50 animals (maker/zoo/bank.py) and 17 French stories (maker/bonjoops/check.py). The prompt picks which one. A free AI writer (Qwen 2.5 with Ollama) is still in the code, but off: its scripts were not good enough. Set USE_AI=1 to try it.
+- **Speed:** for Zoo Body, 4 GitHub computers draw the 3D pictures at the same time.
 - **Voice:** Kokoro (open model).
 - **Zoo Body pictures:** Blender, 3D toy animals built from code (`maker/zoo`).
 - **Bonjoops pictures:** flat cartoon drawn with code (`maker/bonjoops`).
 - **Sounds:** made from maths. **Video:** FFmpeg.
 
-The free script writer is simpler than a big paid AI, so scripts are simpler. It makes our own reel style, not AI video.
+It makes our own reel style, not AI video. To add an animal or a French story, add it to the bank files, then run `python3 maker/choices.py`.
 
 ## Other ways to start a reel
 In the GitHub app or site: Actions, then **Make a reel**, then **Run workflow**.

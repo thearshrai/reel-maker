@@ -1,0 +1,503 @@
+{
+ "animals": [
+  {
+   "key": "anglerfish",
+   "name": "anglerfish",
+   "words": [
+    "angler fish",
+    "anglerfish"
+   ]
+  },
+  {
+   "key": "bat",
+   "name": "bat",
+   "words": [
+    "bat"
+   ]
+  },
+  {
+   "key": "bear",
+   "name": "bear",
+   "words": [
+    "bear",
+    "brown bear",
+    "grizzly"
+   ]
+  },
+  {
+   "key": "whale",
+   "name": "blue whale",
+   "words": [
+    "blue whale",
+    "whale"
+   ]
+  },
+  {
+   "key": "camel",
+   "name": "camel",
+   "words": [
+    "camel"
+   ]
+  },
+  {
+   "key": "cat",
+   "name": "cat",
+   "words": [
+    "cat",
+    "kitten"
+   ]
+  },
+  {
+   "key": "cheetah",
+   "name": "cheetah",
+   "words": [
+    "cheetah"
+   ]
+  },
+  {
+   "key": "chicken",
+   "name": "chicken",
+   "words": [
+    "chicken",
+    "hen",
+    "rooster"
+   ]
+  },
+  {
+   "key": "clownfish",
+   "name": "clownfish",
+   "words": [
+    "clownfish",
+    "nemo"
+   ]
+  },
+  {
+   "key": "cow",
+   "name": "cow",
+   "words": [
+    "bull",
+    "cow",
+    "ox"
+   ]
+  },
+  {
+   "key": "crocodile",
+   "name": "crocodile",
+   "words": [
+    "alligator",
+    "croc",
+    "crocodile",
+    "gator"
+   ]
+  },
+  {
+   "key": "deer",
+   "name": "deer",
+   "words": [
+    "deer",
+    "reindeer"
+   ]
+  },
+  {
+   "key": "dog",
+   "name": "dog",
+   "words": [
+    "dog",
+    "puppy"
+   ]
+  },
+  {
+   "key": "dolphin",
+   "name": "dolphin",
+   "words": [
+    "dolphin",
+    "dolphins"
+   ]
+  },
+  {
+   "key": "duck",
+   "name": "duck",
+   "words": [
+    "duck"
+   ]
+  },
+  {
+   "key": "eagle",
+   "name": "eagle",
+   "words": [
+    "eagle",
+    "falcon",
+    "hawk"
+   ]
+  },
+  {
+   "key": "eel",
+   "name": "electric eel",
+   "words": [
+    "eel"
+   ]
+  },
+  {
+   "key": "elephant",
+   "name": "elephant",
+   "words": [
+    "elephant",
+    "elephants"
+   ]
+  },
+  {
+   "key": "flamingo",
+   "name": "flamingo",
+   "words": [
+    "flamingo"
+   ]
+  },
+  {
+   "key": "fox",
+   "name": "fox",
+   "words": [
+    "fox"
+   ]
+  },
+  {
+   "key": "giraffe",
+   "name": "giraffe",
+   "words": [
+    "giraffe",
+    "giraffes"
+   ]
+  },
+  {
+   "key": "goldfish",
+   "name": "goldfish",
+   "words": [
+    "fish",
+    "goldfish"
+   ]
+  },
+  {
+   "key": "hippo",
+   "name": "hippo",
+   "words": [
+    "hippo"
+   ]
+  },
+  {
+   "key": "horse",
+   "name": "horse",
+   "words": [
+    "horse",
+    "pony"
+   ]
+  },
+  {
+   "key": "kangaroo",
+   "name": "kangaroo",
+   "words": [
+    "kangaroo"
+   ]
+  },
+  {
+   "key": "leopard",
+   "name": "leopard",
+   "words": [
+    "leopard"
+   ]
+  },
+  {
+   "key": "lion",
+   "name": "lion",
+   "words": [
+    "lion",
+    "lioness"
+   ]
+  },
+  {
+   "key": "lizard",
+   "name": "lizard",
+   "words": [
+    "gecko",
+    "iguana",
+    "lizard"
+   ]
+  },
+  {
+   "key": "moose",
+   "name": "moose",
+   "words": [
+    "elk",
+    "moose"
+   ]
+  },
+  {
+   "key": "mouse",
+   "name": "mouse",
+   "words": [
+    "mouse"
+   ]
+  },
+  {
+   "key": "orca",
+   "name": "orca",
+   "words": [
+    "killer whale",
+    "orca"
+   ]
+  },
+  {
+   "key": "ostrich",
+   "name": "ostrich",
+   "words": [
+    "ostrich"
+   ]
+  },
+  {
+   "key": "owl",
+   "name": "owl",
+   "words": [
+    "owl"
+   ]
+  },
+  {
+   "key": "panda",
+   "name": "panda",
+   "words": [
+    "panda"
+   ]
+  },
+  {
+   "key": "parrot",
+   "name": "parrot",
+   "words": [
+    "macaw",
+    "parrot"
+   ]
+  },
+  {
+   "key": "peacock",
+   "name": "peacock",
+   "words": [
+    "peacock"
+   ]
+  },
+  {
+   "key": "penguin",
+   "name": "penguin",
+   "words": [
+    "emperor penguin",
+    "penguin"
+   ]
+  },
+  {
+   "key": "pig",
+   "name": "pig",
+   "words": [
+    "boar",
+    "pig"
+   ]
+  },
+  {
+   "key": "polar bear",
+   "name": "polar bear",
+   "words": [
+    "polar bear"
+   ]
+  },
+  {
+   "key": "pufferfish",
+   "name": "pufferfish",
+   "words": [
+    "blowfish",
+    "puffer fish",
+    "pufferfish"
+   ]
+  },
+  {
+   "key": "rabbit",
+   "name": "rabbit",
+   "words": [
+    "bunny",
+    "hare",
+    "rabbit"
+   ]
+  },
+  {
+   "key": "rhino",
+   "name": "rhino",
+   "words": [
+    "rhino"
+   ]
+  },
+  {
+   "key": "shark",
+   "name": "shark",
+   "words": [
+    "great white",
+    "great white shark",
+    "shark"
+   ]
+  },
+  {
+   "key": "sloth",
+   "name": "sloth",
+   "words": [
+    "sloth"
+   ]
+  },
+  {
+   "key": "snake",
+   "name": "snake",
+   "words": [
+    "cobra",
+    "python",
+    "snake",
+    "viper"
+   ]
+  },
+  {
+   "key": "dinosaur",
+   "name": "T. rex",
+   "words": [
+    "dinosaur",
+    "t rex",
+    "t-rex",
+    "trex"
+   ]
+  },
+  {
+   "key": "tiger",
+   "name": "tiger",
+   "words": [
+    "tiger"
+   ]
+  },
+  {
+   "key": "turtle",
+   "name": "turtle",
+   "words": [
+    "sea turtle",
+    "tortoise",
+    "turtle"
+   ]
+  },
+  {
+   "key": "wolf",
+   "name": "wolf",
+   "words": [
+    "wolf"
+   ]
+  },
+  {
+   "key": "zebra",
+   "name": "zebra",
+   "words": [
+    "zebra",
+    "zebras"
+   ]
+  }
+ ],
+ "french": [
+  {
+   "word": "avocat",
+   "trap": "avocat",
+   "en": "lawyer",
+   "trap_en": "avocado"
+  },
+  {
+   "word": "poisson",
+   "trap": "poison",
+   "en": "fish",
+   "trap_en": "poison"
+  },
+  {
+   "word": "cheveux",
+   "trap": "chevaux",
+   "en": "hair",
+   "trap_en": "horses"
+  },
+  {
+   "word": "glace",
+   "trap": "glace",
+   "en": "ice cream",
+   "trap_en": "mirror"
+  },
+  {
+   "word": "pêche",
+   "trap": "pêche",
+   "en": "peach",
+   "trap_en": "fishing"
+  },
+  {
+   "word": "vol",
+   "trap": "vol",
+   "en": "flight",
+   "trap_en": "theft"
+  },
+  {
+   "word": "l'addition",
+   "trap": "l'addition",
+   "en": "the bill",
+   "trap_en": "a maths sum"
+  },
+  {
+   "word": "dessert",
+   "trap": "désert",
+   "en": "dessert",
+   "trap_en": "desert"
+  },
+  {
+   "word": "pain",
+   "trap": "bain",
+   "en": "bread",
+   "trap_en": "bath"
+  },
+  {
+   "word": "mer",
+   "trap": "mère",
+   "en": "sea",
+   "trap_en": "mother"
+  },
+  {
+   "word": "bibliothèque",
+   "trap": "librairie",
+   "en": "library",
+   "trap_en": "bookshop"
+  },
+  {
+   "word": "endroit",
+   "trap": "location",
+   "en": "place",
+   "trap_en": "rent"
+  },
+  {
+   "word": "à vos souhaits",
+   "trap": "je vous blesse",
+   "en": "bless you",
+   "trap_en": "I hurt you"
+  },
+  {
+   "word": "voiture",
+   "trap": "car",
+   "en": "car",
+   "trap_en": "bus"
+  },
+  {
+   "word": "pain au chocolat",
+   "trap": "chocolatine",
+   "en": "chocolate pastry",
+   "trap_en": "the same pastry"
+  },
+  {
+   "word": "j'ai chaud",
+   "trap": "je suis chaud",
+   "en": "I'm hot",
+   "trap_en": "I'm up for it"
+  },
+  {
+   "word": "je t'aime",
+   "trap": "je t'aime bien",
+   "en": "I love you",
+   "trap_en": "I like you... a bit"
+  }
+ ]
+}

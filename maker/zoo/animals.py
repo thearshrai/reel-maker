@@ -47,7 +47,7 @@ b('chicken', col=C('#fff7ea', '#ffffff', '#ffb02e', '#ffb02e'), feat=[('crest', 
 q('giraffe', nl=1.75, nr=.13, na=68, ll=1.05, lr=.07, br=.29, hl=.42, hr=.12, tl=.55, tuft=True, ears=('pointy', .9),
   col=C('#f3dca5', '#f8ead0', '#e8cf9a', '#3a2a22'), pattern=('patches', '#b8581c', 1.), feat=[('ossicones', '#7a4a20', 1.)], home='savanna')
 q('elephant', bl=1.05, br=.52, ll=.72, lr=.17, lsp=.58, nl=.10, nr=.33, na=20, hl=.40, hr=.34, sn=.25, snr=.6, tl=.40, tr=.03, tuft=True,
-  ears=('round', .5), foot='paw', col=C('#9da3ab', '#b3b8bf', '#8a9098', '#6d737b'), feat=[('trunk', '#9da3ab', 1.), ('big_ears', '#9298a1', 1.3), ('tusks', '#fbf6e6', 1.)], home='savanna')
+  ears=('round', .5), foot='paw', col=C('#838993', '#989ea6', '#767c85', '#5b6169'), feat=[('trunk', '#838993', 1.), ('big_ears', '#7b818a', 1.3), ('tusks', '#fbf6e6', 1.)], home='savanna')
 q('rhino', bl=1.05, br=.42, ll=.45, lr=.15, nl=.10, nr=.28, na=10, hl=.55, hr=.24, sn=.6, snr=.8, tl=.30, ears=('pointy', .8), foot='paw',
   col=C('#8f8a86', '#a39e9a', '#7d7874', '#5d5854'), feat=[('nose_horn', '#d6cbb5', 1.)], home='savanna')
 q('hippo', bl=1.0, br=.50, bsq=(.95, 1, .9), ll=.32, lr=.17, nl=.06, nr=.34, na=5, hl=.55, hr=.33, sn=.55, snr=.95, tl=.2, ears=('round', .5), foot='paw',
@@ -132,17 +132,12 @@ b('bat', bw=.22, bh=.30, bt=70, nl=.02, hr=.15, ll=.08, lr=.02, beak=(.04, .04, 
   col=C('#3a3038', '#4a4048', '#3a3038', '#2a2028', '#e8c11a'), feat=[('bat_ears', '#3a3038', 1.)], home='night')
 
 ALIASES = {'elephants': 'elephant', 'giraffes': 'giraffe', 'shark': 'shark', 'great white': 'shark', 'great white shark': 'shark',
-           'killer whale': 'orca', 'blue whale': 'whale', 'humpback': 'whale', 'alligator': 'crocodile', 'croc': 'crocodile',
+           'killer whale': 'orca', 'blue whale': 'whale', 'alligator': 'crocodile', 'croc': 'crocodile',
            'gator': 'crocodile', 'puppy': 'dog', 'kitten': 'cat', 'tortoise': 'turtle', 'python': 'snake', 'cobra': 'snake',
-           'viper': 'snake', 'grizzly': 'bear', 'brown bear': 'bear', 'koala': 'bear', 'hare': 'rabbit', 'bunny': 'rabbit',
-           'rat': 'mouse', 'hamster': 'mouse', 'reindeer': 'deer', 'elk': 'moose', 'puma': 'leopard', 'jaguar': 'leopard',
-           'cougar': 'leopard', 'panther': 'leopard', 'lioness': 'lion', 'pony': 'horse', 'donkey': 'horse', 'zebras': 'zebra',
-           'goat': 'deer', 'sheep': 'cow', 'bull': 'cow', 'ox': 'cow', 'buffalo': 'cow', 'bison': 'cow', 'boar': 'pig',
-           'warthog': 'pig', 'gecko': 'lizard', 'iguana': 'lizard', 'chameleon': 'lizard', 'komodo dragon': 'crocodile',
+           'viper': 'snake', 'grizzly': 'bear', 'brown bear': 'bear', 'hare': 'rabbit', 'bunny': 'rabbit', 'reindeer': 'deer', 'elk': 'moose', 'lioness': 'lion', 'pony': 'horse', 'zebras': 'zebra', 'bull': 'cow', 'ox': 'cow', 'boar': 'pig', 'gecko': 'lizard', 'iguana': 'lizard',
            't rex': 'dinosaur', 't-rex': 'dinosaur', 'trex': 'dinosaur', 'fish': 'goldfish', 'nemo': 'clownfish',
            'puffer fish': 'pufferfish', 'blowfish': 'pufferfish', 'angler fish': 'anglerfish', 'emperor penguin': 'penguin',
-           'hen': 'chicken', 'rooster': 'chicken', 'swan': 'duck', 'goose': 'duck', 'hawk': 'eagle', 'falcon': 'eagle',
-           'vulture': 'eagle', 'macaw': 'parrot', 'emu': 'ostrich', 'dolphins': 'dolphin', 'sea turtle': 'turtle'}
+           'hen': 'chicken', 'rooster': 'chicken', 'hawk': 'eagle', 'falcon': 'eagle', 'macaw': 'parrot', 'dolphins': 'dolphin', 'sea turtle': 'turtle'}
 
 STARTS = {'quad': ['horse', 'dog', 'lizard'], 'fish': ['goldfish'], 'bird': ['chicken']}
 PREDATORS = {'lion': 'lion', 'tiger': 'tiger', 'wolf': 'wolf', 'crocodile': 'crocodile', 'bear': 'bear', 'shark': 'shark',
@@ -150,21 +145,13 @@ PREDATORS = {'lion': 'lion', 'tiger': 'tiger', 'wolf': 'wolf', 'crocodile': 'cro
 
 
 def find(name):
-    n = (name or '').lower().strip().replace('_', ' ')
-    for w in ('the ', 'a ', 'an '):
-        if n.startswith(w):
-            n = n[len(w):]
-    if n in A:
-        return n
-    if n in ALIASES:
-        return ALIASES[n]
-    if n.endswith('s') and n[:-1] in A:
-        return n[:-1]
-    for k in sorted(A, key=len, reverse=True):
-        if k in n:
-            return k
-    for k, v in ALIASES.items():
-        if k in n:
+    """the animal a prompt asks for, matching whole words only ("cat" is not in "caterpillar")"""
+    import re
+    n = ' ' + re.sub(r'[^a-z0-9 ]+', ' ', (name or '').lower().replace('_', ' ').replace('-', ' ')) + ' '
+    n = re.sub(r'\s+', ' ', n)
+    names = [(k, k) for k in A] + [(k.replace('-', ' '), v) for k, v in ALIASES.items()]
+    for k, v in sorted(names, key=lambda kv: len(kv[0]), reverse=True):
+        if re.search(r' ' + re.escape(k) + r'(s|es)? ', n):
             return v
     return None
 

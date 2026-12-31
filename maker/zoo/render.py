@@ -95,7 +95,7 @@ class Cam:
         elif kind == 'side':
             out = s.fit(lo, hi, -2, 4, 35, .55, .86)
         elif kind == 'end':
-            out = s.fit(lo, hi, -26, 12, 35, .40, .74, -.30)
+            out = s.fit(lo, hi, -16, 12, 35, .40, .74, -.30)
         elif kind == 'low':
             out = s.fit(lo, hi, -20, 1, 30, .55, .84)
         elif kind == 'side3':

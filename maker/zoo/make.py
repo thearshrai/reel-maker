@@ -36,13 +36,14 @@ def build_timeline(spec, work):
     return spec, T, X
 
 
-def render_all(job, work, workers):
-    jp = f'{work}/job.json'
+def render_all(job, work, workers, part=0, parts=1):
+    """draw this machine's share of the pictures: worker w here is number part*workers+w of parts*workers"""
+    jp = f'{work}/render_job.json'
     json.dump(job, open(jp, 'w'))
     env = dict(os.environ, OMP_NUM_THREADS='1', ONE_THREAD='1', PYTHONPATH=MAKER)
     ps = []
     for w in range(workers):
-        cmd = [sys.executable, '-m', 'zoo.render', jp, str(w), str(workers)]
+        cmd = [sys.executable, '-m', 'zoo.render', jp, str(part * workers + w), str(parts * workers)]
         if os.path.exists('/usr/bin/taskset'):
             cmd = ['taskset', '-c', str(w % os.cpu_count())] + cmd
         log = open(f'{work}/render{w}.txt', 'w')
@@ -164,21 +165,42 @@ def comp_part(args):
     assert p.wait() == 0
 
 
-def make(spec, work, workers=None, res=(486, 864), spp=3):
-    """spec: dict(animal, start, predator, beats=[dict(say, act, part, thing, big)], title...). Returns result dict."""
-    from . import animals as A
-    workers = workers or os.cpu_count() or 2
+def plan(spec, work, res=(486, 864), spp=3):
+    """step 1: the voice and the timeline. Writes job.json and voice.wav in work."""
     os.makedirs(work, exist_ok=True)
-    t0 = time.time()
     spec, T, X = build_timeline(spec, work)
     print(f'voice done: {T[-1]["b"]:.1f} s of speech', flush=True)
-    frames = f'{work}/frames'
-    job = dict(spec=spec, T=T, res=list(res), spp=spp, fps=FPS, frames=frames, info=f'{work}/info.json')
-    render_all(job, work, workers)
-    info = json.load(open(f'{work}/info.json'))
+    job = dict(spec=spec, T=T, res=list(res), spp=spp, fps=FPS)
+    json.dump(job, open(f'{work}/job.json', 'w'))
+    return job
+
+
+def load(work):
+    job = json.load(open(f'{work}/job.json'))
+    job.update(frames=f'{work}/frames', info=f'{work}/info.json')
+    return job
+
+
+def draw(work, part=0, parts=1, workers=None):
+    """step 2: the 3D pictures. With parts > 1 several machines share them."""
+    workers = workers or int(os.environ.get('DRAW_WORKERS', 0)) or os.cpu_count() or 2
+    t0 = time.time()
+    render_all(load(work), work, workers, part, parts)
     print(f'pictures done in {(time.time() - t0) / 60:.1f} min', flush=True)
+
+
+def finish(work, workers=None):
+    """step 3: words, sounds, mp4 and cover from the pictures in work/frames"""
+    workers = workers or os.cpu_count() or 2
+    job = load(work)
+    spec, T, frames = job['spec'], job['T'], job['frames']
+    info = json.load(open(job['info']))
+    miss = [i for i in range(info['N']) if not os.path.exists(f'{frames}/{i:05d}.png')]
+    if miss:
+        raise SystemExit(f'{len(miss)} pictures are missing, first {miss[:5]}')
     dur = info['N'] / FPS
-    mixw = sfx.mix(X, voice.SR, cues(info, T), dur)
+    X, sr = sf.read(f'{work}/voice.wav', dtype='float32')
+    mixw = sfx.mix(X, sr, cues(info, T), dur)
     sf.write(f'{work}/mix.wav', mixw, sfx.SR)
     from multiprocessing import Pool
     parts = [f'{work}/part{k}.mp4' for k in range(workers)]
@@ -196,4 +218,14 @@ def make(spec, work, workers=None, res=(486, 864), spp=3):
     C = Comp(spec, T, info, name)
     cov = C.draw(im, rev['hit'] + 1.0).resize((540, 960), Image.LANCZOS)
     cov.save(f'{work}/cover.jpg', quality=85)
-    return dict(video=out, cover=f'{work}/cover.jpg', seconds=dur, minutes=(time.time() - t0) / 60)
+    return dict(video=out, cover=f'{work}/cover.jpg', seconds=dur)
+
+
+def make(spec, work, workers=None, res=(486, 864), spp=3):
+    """all three steps on one machine. Returns result dict."""
+    t0 = time.time()
+    plan(spec, work, res, spp)
+    draw(work, 0, 1, workers)
+    res_ = finish(work, workers)
+    res_['minutes'] = (time.time() - t0) / 60
+    return res_

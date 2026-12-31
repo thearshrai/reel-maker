@@ -2,6 +2,8 @@ name: Make a reel
 
 # Starts when the owner opens a request from the phone page (an issue),
 # or by hand from the Actions tab (Run workflow).
+# Zoo Body: 1 computer writes the script and voice, 4 computers draw the 3D pictures at the same time,
+# 1 computer puts the reel together. Bonjoops is quick, so 1 computer makes all of it.
 on:
   issues:
     types: [opened]
@@ -21,24 +23,22 @@ permissions:
   contents: write
   issues: write
 
-concurrency:
-  group: make-reel
-  cancel-in-progress: false
+env:
+  PYTHONUNBUFFERED: "1"
+  DRAW_PARTS: "4"
 
 jobs:
-  make:
+  plan:
     # Only the owner of this repo can start a reel. Anyone else's issue is skipped.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.issue.user.login == github.repository_owner &&
        contains(github.event.issue.body, 'page:'))
     runs-on: ubuntu-latest
-    timeout-minutes: 150
-    env:
-      OLLAMA_MODEL: qwen2.5:7b
-      PYTHONUNBUFFERED: "1"
+    timeout-minutes: 40
     outputs:
-      done: ${{ steps.save.outputs.done }}
+      ok: ${{ steps.req.outputs.ok }}
+      split: ${{ steps.plan.outputs.split }}
     steps:
       - uses: actions/checkout@v4
 
@@ -54,8 +54,17 @@ jobs:
           RUN_ID: ${{ github.run_id }}
         run: python3 maker/request.py
 
+      - name: Say we can't draw that animal
+        if: steps.req.outputs.ok != 'yes' && github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUM: ${{ github.event.issue.number }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$NUM/comments" -F body=@work/nope.txt > /dev/null
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$NUM" -f state=closed -f state_reason=not_planned > /dev/null
+
       - name: Say it started
-        if: github.event_name == 'issues'
+        if: steps.req.outputs.ok == 'yes' && github.event_name == 'issues'
         env:
           GH_TOKEN: ${{ github.token }}
           NUM: ${{ github.event.issue.number }}
@@ -64,49 +73,134 @@ jobs:
           gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$NUM/comments" -F body=@/tmp/note.md > /dev/null
 
       - uses: actions/setup-python@v5
+        if: steps.req.outputs.ok == 'yes'
         with:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: maker/requirements.txt
 
-      - name: Keep the big free models between runs
+      - name: Keep the free voice between runs
+        if: steps.req.outputs.ok == 'yes'
         uses: actions/cache@v4
         with:
+          path: ~/.cache/reel-models
+          key: reel-models-kokoro1-twemoji15
+
+      - name: Get the free tools
+        if: steps.req.outputs.ok == 'yes'
+        timeout-minutes: 20
+        run: |
+          bash maker/setup.sh system
+          bash maker/setup.sh python
+          bash maker/setup.sh voice
+
+      - name: Write the script and the voice
+        id: plan
+        if: steps.req.outputs.ok == 'yes'
+        timeout-minutes: 30
+        run: python maker/run.py plan work/request.json
+
+      - uses: actions/upload-artifact@v4
+        if: steps.req.outputs.ok == 'yes'
+        with:
+          name: plan
           path: |
-            ~/.ollama/models
-            ~/.cache/reel-models
-          key: models-${{ env.OLLAMA_MODEL }}-kokoro1
+            work/*.json
+            work/*.jpg
+            work/zoo/job.json
+            work/zoo/voice.wav
+            work/bj/reel.mp4
+            work/bj/cover.jpg
+          if-no-files-found: error
+          retention-days: 3
 
-      - name: Get the free tools (system)
-        timeout-minutes: 10
-        run: bash maker/setup.sh system
-
-      - name: Get the free tools (Python)
+  draw:
+    needs: plan
+    if: needs.plan.outputs.split == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: maker/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: work
+      - name: Get the free tools
         timeout-minutes: 20
-        run: bash maker/setup.sh python
+        run: |
+          bash maker/setup.sh python
+          bash maker/setup.sh blender
+      - name: Draw part ${{ matrix.part }} of the 3D pictures
+        timeout-minutes: 45
+        env:
+          DRAW_WORKERS: "4"
+        run: |
+          python maker/run.py draw work ${{ matrix.part }} $DRAW_PARTS
+          if [ -f work/zoo/info.json ]; then cp work/zoo/info.json work/zoo/frames/info.json; fi
+          ls work/zoo/frames | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.part }}
+          path: work/zoo/frames
+          if-no-files-found: error
+          retention-days: 2
+          compression-level: 0
 
-      - name: Get the free voice and emoji pictures
-        timeout-minutes: 10
-        run: bash maker/setup.sh voice
-
-      - name: Get the free script writer
-        timeout-minutes: 20
-        run: bash maker/setup.sh writer
-
-      - name: Make the reel
-        timeout-minutes: 90
-        run: python maker/run.py work/request.json
+  finish:
+    needs: [plan, draw]
+    if: >-
+      always() && needs.plan.result == 'success' && needs.plan.outputs.ok == 'yes' &&
+      (needs.plan.outputs.split == 'no' || needs.draw.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      done: ${{ steps.save.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: work
+      - uses: actions/setup-python@v5
+        if: needs.plan.outputs.split == 'yes'
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: maker/requirements.txt
+      - uses: actions/download-artifact@v4
+        if: needs.plan.outputs.split == 'yes'
+        with:
+          pattern: frames-*
+          path: work/zoo/frames
+          merge-multiple: true
+      - name: Put the reel together
+        if: needs.plan.outputs.split == 'yes'
+        timeout-minutes: 30
+        run: |
+          bash maker/setup.sh system
+          bash maker/setup.sh python
+          mv work/zoo/frames/info.json work/zoo/info.json
+          python maker/run.py finish work
 
       - name: Save the reel to the page
         id: save
         run: |
-          python maker/publish.py work/request.json
+          python3 maker/publish.py work/request.json
           git config user.name "reel-maker"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add site
           git commit -m "Reel: $(python3 -c 'import json;print(json.load(open("work/request.json"))["slug"])')"
-          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
+          for i in 1 2 3 4 5 6; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 7; done
           echo "done=yes" >> "$GITHUB_OUTPUT"
+          rm -rf work/zoo/frames work/zoo/part*.mp4
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -114,14 +208,13 @@ jobs:
           name: work-files
           path: |
             work/*.json
-            work/*.txt
             work/preview.jpg
           if-no-files-found: ignore
           retention-days: 7
 
   pages:
-    needs: make
-    if: needs.make.outputs.done == 'yes'
+    needs: finish
+    if: always() && needs.finish.outputs.done == 'yes'
     uses: ./.github/workflows/deploy.yml
     permissions:
       contents: read
@@ -129,8 +222,8 @@ jobs:
       id-token: write
 
   tell:
-    needs: [make, pages]
-    if: always() && github.event_name == 'issues' && needs.make.result != 'skipped'
+    needs: [plan, finish, pages]
+    if: always() && github.event_name == 'issues' && needs.plan.outputs.ok == 'yes'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -140,7 +233,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           NUM: ${{ github.event.issue.number }}
-          MAKE: ${{ needs.make.result }}
+          MAKE: ${{ needs.finish.outputs.done == 'yes' && 'success' || 'failure' }}
           PAGES: ${{ needs.pages.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
