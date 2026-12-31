@@ -47,16 +47,16 @@ b('chicken', col=C('#fff7ea', '#ffffff', '#ffb02e', '#ffb02e'), feat=[('crest', 
 q('giraffe', nl=1.75, nr=.13, na=68, ll=1.05, lr=.07, br=.29, hl=.42, hr=.12, tl=.55, tuft=True, ears=('pointy', .9),
   col=C('#f3dca5', '#f8ead0', '#e8cf9a', '#3a2a22'), pattern=('patches', '#b8581c', 1.), feat=[('ossicones', '#7a4a20', 1.)], home='savanna')
 q('elephant', bl=1.05, br=.52, ll=.72, lr=.17, lsp=.58, nl=.10, nr=.33, na=20, hl=.40, hr=.34, sn=.25, snr=.6, tl=.40, tr=.03, tuft=True,
-  ears=('round', .5), foot='paw', col=C('#9da3ab', '#b3b8bf', '#8a9098', '#6d737b'), feat=[('trunk', '#9da3ab', 1.), ('big_ears', '#9298a1', 1.), ('tusks', '#fbf6e6', 1.)], home='savanna')
+  ears=('round', .5), foot='paw', col=C('#9da3ab', '#b3b8bf', '#8a9098', '#6d737b'), feat=[('trunk', '#9da3ab', 1.), ('big_ears', '#9298a1', 1.3), ('tusks', '#fbf6e6', 1.)], home='savanna')
 q('rhino', bl=1.05, br=.42, ll=.45, lr=.15, nl=.10, nr=.28, na=10, hl=.55, hr=.24, sn=.6, snr=.8, tl=.30, ears=('pointy', .8), foot='paw',
   col=C('#8f8a86', '#a39e9a', '#7d7874', '#5d5854'), feat=[('nose_horn', '#d6cbb5', 1.)], home='savanna')
 q('hippo', bl=1.0, br=.50, bsq=(.95, 1, .9), ll=.32, lr=.17, nl=.06, nr=.34, na=5, hl=.55, hr=.33, sn=.55, snr=.95, tl=.2, ears=('round', .5), foot='paw',
   col=C('#8a7b8c', '#d8a3a6', '#7a6b7c', '#5a4b5c'), home='river')
 q('cow', bl=1.0, br=.38, ll=.55, lr=.10, nl=.25, nr=.20, na=30, hl=.48, hr=.17, sn=.5, snr=.85, tl=.55, tuft=True, ears=('round', .9),
-  col=C('#ffffff', '#ffd0d6', '#f2f2f2', '#2a2a2a'), pattern=('patches', '#1e1e1e', .7), feat=[('horns', '#efe6cf', .6)], home='farm')
+  col=C('#ffffff', '#ffd0d6', '#f2f2f2', '#2a2a2a'), pattern=('blotch', '#1e1e1e', 1.), feat=[('horns', '#efe6cf', .6)], home='farm')
 q('pig', bl=.80, br=.36, ll=.30, lr=.09, nl=.10, nr=.24, na=10, hl=.40, hr=.22, sn=.35, snr=.75, tl=.18, ears=('pointy', 1.1), foot='hoof',
   col=C('#ffb3c1', '#ffc9d3', '#ffa6b6', '#e57d92'), feat=[('snout_disc', '#ff9db0', 1.)], home='farm')
-q('zebra', col=C('#ffffff', '#ffffff', '#f2f2f2', '#1e1e1e'), pattern=('stripes', '#161616', 1.), tuft=True, feat=[('mane', '#1e1e1e', 1.)], home='savanna')
+q('zebra', col=C('#ffffff', '#ffffff', '#f2f2f2', '#1e1e1e'), pattern=('stripes', '#161616', 1.), tuft=True, feat=[('neck_mane', '#1e1e1e', 1.)], home='savanna')
 q('deer', bl=.85, br=.26, ll=.75, lr=.06, nl=.45, nr=.11, na=60, hl=.38, hr=.12, tl=.18, ears=('pointy', 1.3),
   col=C('#b9773c', '#f3e2c7', '#a86a33', '#2a1a14'), pattern=('spots', '#f6ead2', .6), feat=[('antlers', '#d9c3a0', 1.)], home='forest')
 q('moose', bl=1.05, br=.36, ll=.85, lr=.09, nl=.30, nr=.18, na=40, hl=.55, hr=.17, sn=.6, snr=.85, tl=.15, ears=('pointy', 1.1),
@@ -114,7 +114,7 @@ f('pufferfish', fl=1.2, fw=.50, fh=.55, col=C('#e8c86a', '#fff6dc', '#e8c86a', '
 # ---- birds ----
 b('penguin', bw=.36, bh=.58, bt=85, nl=.05, hr=.17, ll=.12, lr=.05, beak=(.13, .05, 'cone'), wing=.8, tail=.2,
   col=C('#1e2230', '#ffffff', '#ff9a1e', '#ff9a1e', '#111111'), home='snow')
-b('owl', bw=.40, bh=.52, bt=80, nl=.02, hr=.24, ll=.12, lr=.045, beak=(.07, .05, 'hook'), wing=1., tail=.3, eye=1.7,
+b('owl', eyes='front', bw=.40, bh=.52, bt=80, nl=.02, hr=.24, ll=.12, lr=.045, beak=(.07, .05, 'hook'), wing=1., tail=.3, eye=1.7,
   col=C('#a8784a', '#e8d2b0', '#d8b27a', '#3a2a1a', '#f2a51a'), pattern=('spots', '#6a4a2a', 1.5), home='forest')
 b('flamingo', bw=.30, bh=.30, bt=15, nl=.70, nr=.05, hr=.11, ll=1.0, lr=.03, beak=(.18, .045, 'bent'), wing=.9, tail=.4,
   col=C('#ff8fb0', '#ffb3c8', '#ff7aa0', '#1e1e1e', '#f2c31a'), home='river')

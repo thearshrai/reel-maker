@@ -230,6 +230,11 @@ class Rig:
             m[:3, 3] = hp - m[:3, :3] @ h
             G[n] = m
             R[n] = Racc
+        s.R = {n: root[:3, :3] @ R[n] for n in R}
+        s.U = {}
+        for n in s.order:
+            q = pose.get(n, {})
+            s.U[n] = q.get('th', 1.) * q.get('sc', 1.)
         return {n: root @ G[n] for n in G}
 
 

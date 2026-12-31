@@ -187,6 +187,14 @@ def pattern(N, L, rest, kind, scale):
             return mapr(N, L, d, .30, .24)
         ring = math_(N, L, 'ABSOLUTE', math_(N, L, 'SUBTRACT', d, .27))
         return mapr(N, L, ring, .09, .05)
+    if kind == 'blotch':
+        mp.inputs['Scale'].default_value = (1.3 / max(scale, .2),) * 3
+        L(mp.outputs[0], w.inputs[2])
+        n2 = N.new('ShaderNodeTexNoise')
+        n2.inputs['Scale'].default_value = 1.0
+        n2.inputs['Detail'].default_value = 2.
+        L(w.outputs[0], n2.inputs['Vector'])
+        return mapr(N, L, n2.outputs[0], .56, .60)
     if kind in ('stripes', 'bands'):
         s = (9. if kind == 'stripes' else 4.) / max(scale, .2)
         mp.inputs['Scale'].default_value = (1, s, 1) if kind == 'bands' else (1.2, s, .6)

@@ -198,7 +198,7 @@ def feature_meshes(kind, p, J, size=1.):
             out.append((V, F, 'snout', a))
         elif kind == 'trunk':
             a = SN1 + dh * hr * .1
-            L = hr * 4.2 * size
+            L = hr * 3.3 * size
             P = [a + v3(0, -L * .12 * np.sin(u * 2.2), -L * u) + v3(0, -L * .18 * u ** 3, L * .08 * u ** 4) for u in np.linspace(0, 1, 14)]
             V, F = tube(P, list(np.linspace(hr * .55, hr * .22, 14)), 14)
             out.append((V, F, 'snout', a))
@@ -223,6 +223,17 @@ def feature_meshes(kind, p, J, size=1.):
                     d = v3(np.cos(ang), 0, np.sin(ang)) * p['nr'] * 1.15
                     parts.append(_blob(c + d + v3(0, .03, 0), p['nr'] * (.55 + .25 * size) * (1.25 - .4 * u)))
             parts.append(_blob(J['HC'] + v3(0, hr * .45, .0), (hr * 1.35 * size, hr * .8, hr * 1.35 * size)))
+            V, F = merge(parts)
+            out.append((V, F, None, NT))
+        elif kind == 'neck_mane':
+            parts = []
+            N0, NT, dn = J['N0'], J['NT'], J['dn']
+            up = unit(np.cross(dn, v3(1, 0, 0)))
+            if up[2] < 0:
+                up = -up
+            for u in np.linspace(-.05, 1.05, 12):
+                c = N0 + (NT - N0) * u + up * p['nr'] * 1.0
+                parts.append(_blob(c, (p['nr'] * .22, p['nr'] * .35, p['nr'] * .45 * size)))
             V, F = merge(parts)
             out.append((V, F, None, NT))
         elif kind == 'hump':
@@ -306,19 +317,20 @@ def fixed_parts(p, J):
     if pl == 'fish':
         fl, fw, fh = p['fl'], p['fw'], p['fh']
         tb = J['TB']
+
+        def flat(a, b, r, thin=.16):
+            V, F = _cone(a, b, r, r * .05, 12, 6)
+            return (V - a) * [thin, 1, 1] + a, F
         for s in (1, -1):
-            c = tb + v3(0, fl * .08 * p['tailfin'], s * fh * .45 * p['tailfin'])
-            V, F = _blob(c, (.025, fl * .10 * p['tailfin'], fh * .5 * p['tailfin']))
-            V = (V - tb) @ rotm(s * .55, 0, 0).T + tb
+            V, F = flat(tb - v3(0, fl * .02, 0), tb + v3(0, fl * .13 * p['tailfin'], s * fh * .62 * p['tailfin']), fh * .20 * min(1.4, p['tailfin']))
             out.append(('tailfin', V, F, 'tail'))
-        d = J['C'] + v3(0, fl * .02, fh * .92)
-        V, F = _blob(d + v3(0, fl * .03, fh * .32 * p['dorsal']), (.022, fl * .10 * min(1.5, p['dorsal']), fh * .42 * p['dorsal']))
-        V = (V - d) @ rotm(-.45, 0, 0).T + d
+        d = J['C'] + v3(0, -fl * .02, fh * .80)
+        V, F = flat(d, d + v3(0, fl * .10, fh * .55 * p['dorsal']), fl * .07 * min(1.6, max(.6, p['dorsal'])))
         out.append(('dorsal', V, F, 'body'))
         for s in (1, -1):
-            a = J['F0'] + v3(s * fw * .85, fl * .02, -fh * .45)
-            V, F = _blob(a + v3(s * fw * .35, fl * .05, -fh * .1), (fw * .45, fl * .07, .02))
-            V = (V - a) @ rotm(0, s * .5, 0).T + a
+            a = J['F0'] + v3(s * fw * .80, fl * .03, -fh * .45)
+            V, F = _cone(a, a + v3(s * fw * .55, fl * .14, -fh * .25), fh * .14, fh * .01, 10, 5)
+            V = (V - a) * [1, 1, .3] + a
             out.append(('fin', V, F, 'body'))
     elif pl == 'bird':
         HC, hr = J['HC'], p['hr']
@@ -362,6 +374,8 @@ def eye_places(p, J):
         return [(J['HC'] + v3(s * fw * .78, -fl * .02, fh * .18), r, s) for s in (1, -1)], 'head'
     hr = p['hr']
     r = hr * .30 * p.get('eye', 1.)
+    if p.get('eyes') == 'front':
+        return [(J['HC'] + v3(s * hr * .40, -hr * .80, hr * .22), r, s) for s in (1, -1)], 'head'
     return [(J['HC'] + v3(s * hr * .62, -hr * .62, hr * .18), r, s) for s in (1, -1)], 'head'
 
 
@@ -388,12 +402,8 @@ class Creature:
         s.feats = []
         for kind, col, size in (feats if feats is not None else target.get('feat', [])):
             for V, F, bone, anchor in feature_meshes(kind, start, s.J, size):
-                if bone is None:
-                    W = weights(s.field, V, s.bones, .05)
-                else:
-                    W = np.zeros((len(V), len(s.bones)), np.float32)
-                    W[:, s.bones.index(bone)] = 1
-                s.feats.append(dict(kind=kind, col=col, V=V, F=F, W=W, anchor=np.asarray(anchor, float)))
+                W = weights(s.field, V, s.bones, .05) if bone is None else None
+                s.feats.append(dict(kind=kind, col=col, V=V, F=F, W=W, bone=bone, anchor=np.asarray(anchor, float)))
         s.eyes, s.eyebone = eye_places(start, s.J)
 
     def bounds(s):
@@ -517,7 +527,13 @@ class Creature:
 
     def feature_points(s, f, G, grow):
         V = f['anchor'] + (f['V'] - f['anchor']) * max(grow, 1e-3)
-        return skin(V, f['W'], s.bones, G)
+        if f['bone'] is None:
+            return skin(V, f['W'], s.bones, G)
+        # stuck to its bone: moves and turns with it, grows evenly (no squashing)
+        b = f['bone']
+        a = tf(G[b], f['anchor'][None])[0]
+        u = s.rig.U.get(b, 1.) * (s.rig.U.get('head', 1.) if b == 'snout' else 1.) ** 0
+        return a + (V - f['anchor']) @ (s.rig.R[b] * u).T
 
     def fixed_points(s, part, G):
         n, V, F, b = part
