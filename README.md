@@ -32,3 +32,4 @@ In the GitHub app or site: Actions, then **Make a reel**, then **Run workflow**.
 - `.github/workflows/` the steps GitHub runs
 
 Fonts: Titan One (SIL Open Font License, see `assets/fonts`).
+Emoji pictures in Bonjoops reels: Twemoji by Twitter and jdecked, CC-BY 4.0.

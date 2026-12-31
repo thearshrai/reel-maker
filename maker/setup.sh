@@ -24,6 +24,12 @@ K=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
 [ -s "$MODELS/voices-v1.0.bin" ] || curl -sSLf -o "$MODELS/voices-v1.0.bin" "$K/voices-v1.0.bin"
 echo "::endgroup::"
 
+echo "::group::emoji pictures (Twemoji, CC-BY 4.0)"
+if [ ! -d "$MODELS/twemoji/package" ]; then
+  mkdir -p "$MODELS/twemoji" && (cd "$MODELS/twemoji" && npm pack -q @twemoji/svg@15.0.0 > /dev/null && tar xzf twemoji-svg-15.0.0.tgz && rm twemoji-svg-15.0.0.tgz)
+fi
+echo "::endgroup::"
+
 echo "::group::script writer (Ollama + ${OLLAMA_MODEL:-qwen2.5:7b}, open licence)"
 if ! command -v ollama > /dev/null; then
   curl -fsSL https://ollama.com/install.sh | sh > /tmp/ollama-install.txt 2>&1 || (tail -20 /tmp/ollama-install.txt; exit 1)

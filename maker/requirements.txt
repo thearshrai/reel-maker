@@ -8,5 +8,6 @@ onnxruntime
 espeakng-loader
 phonemizer-fork
 colorlog
-opencv-python-headless
+opencv-python-headless<4.12
 cairocffi
+cairosvg
