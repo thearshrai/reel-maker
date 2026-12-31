@@ -1,0 +1,12 @@
+bpy==4.5.*
+numpy<2
+pillow
+scipy
+scikit-image
+soundfile
+onnxruntime
+espeakng-loader
+phonemizer-fork
+colorlog
+opencv-python-headless
+cairocffi

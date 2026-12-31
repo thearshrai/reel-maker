@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14122a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reel maker">
+<title>Reel maker</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+@font-face { font-family: Titan; src: url(titan-one.ttf); font-display: swap; }
+:root { --bg:#14122a; --card:#201d3d; --line:#34305e; --text:#f4f2ff; --muted:#a9a4d6; --yel:#ffcf3a; --blue:#2f8cff; --red:#ff4d5e; --green:#3fd47a; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 560px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 16px 60px; }
+h1 { font-family: Titan, sans-serif; font-weight: 400; font-size: 34px; margin: 4px 0 2px; letter-spacing: .5px; }
+h2 { font-family: Titan, sans-serif; font-weight: 400; font-size: 22px; margin: 30px 0 12px; }
+.sub { color: var(--muted); margin: 0 0 18px; }
+.pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.pick button { font: 400 20px Titan, sans-serif; color: var(--text); background: var(--card); border: 3px solid var(--line); border-radius: 18px; padding: 16px 8px; cursor: pointer; }
+.pick button small { display: block; font: 13px -apple-system, sans-serif; color: var(--muted); margin-top: 4px; }
+.pick button[aria-pressed=true] { border-color: var(--yel); background: #2b2650; }
+.pick button[data-page=bonjoops][aria-pressed=true] { border-color: var(--blue); }
+textarea { width: 100%; min-height: 120px; resize: vertical; font: 18px/1.4 -apple-system, sans-serif; color: var(--text); background: var(--card); border: 3px solid var(--line); border-radius: 18px; padding: 14px; outline: none; }
+textarea:focus { border-color: var(--muted); }
+.ideas { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.ideas button { font-size: 14px; color: var(--muted); background: transparent; border: 2px solid var(--line); border-radius: 99px; padding: 6px 12px; cursor: pointer; }
+a.go { display: block; text-align: center; text-decoration: none; margin-top: 14px; font: 400 30px Titan, sans-serif; color: #1b1630; background: var(--yel); border-radius: 20px; padding: 16px; box-shadow: 0 6px 0 #b8891a; }
+a.go.off { opacity: .45; pointer-events: none; }
+a.go:active { transform: translateY(4px); box-shadow: 0 2px 0 #b8891a; }
+.how { color: var(--muted); font-size: 15px; margin: 14px 2px 0; }
+.how b { color: var(--text); }
+.job { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; }
+.job .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--yel); flex: none; animation: blink 1.2s infinite; }
+.job a { color: var(--text); }
+@keyframes blink { 50% { opacity: .25; } }
+.reel { background: var(--card); border: 2px solid var(--line); border-radius: 18px; overflow: hidden; margin-bottom: 18px; }
+.reel video { display: block; width: 100%; aspect-ratio: 9/16; background: #000; }
+.reel .info { padding: 12px 14px 14px; }
+.reel .t { font: 400 19px Titan, sans-serif; }
+.reel .p { color: var(--muted); font-size: 14px; margin: 4px 0 10px; }
+.row { display: flex; gap: 8px; }
+.row a, .row button { flex: 1; text-align: center; text-decoration: none; font: 600 16px -apple-system, sans-serif; color: var(--text); background: #2f2a58; border: 0; border-radius: 12px; padding: 12px 6px; cursor: pointer; }
+.row a.dl { background: var(--green); color: #0b2414; }
+.tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-right: 6px; vertical-align: 2px; }
+.tag.zoo-body { background: var(--yel); color: #1b1630; }
+.tag.bonjoops { background: var(--blue); color: #fff; }
+.empty { color: var(--muted); }
+.cap { display: none; white-space: pre-wrap; background: #17142e; border-radius: 10px; padding: 10px; margin-top: 10px; font-size: 14px; }
+footer { color: var(--muted); font-size: 13px; margin-top: 34px; }
+footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Reel maker</h1>
+  <p class="sub">Pick a page, say what the reel is about, press Go.</p>
+
+  <div class="pick" role="group" aria-label="Page">
+    <button type="button" data-page="zoo-body" aria-pressed="true">Zoo Body<small>build an animal, God or evolution</small></button>
+    <button type="button" data-page="bonjoops" aria-pressed="false">Bonjoops<small>one French word, two meanings</small></button>
+  </div>
+
+  <textarea id="prompt" placeholder="" maxlength="1200"></textarea>
+  <div class="ideas" id="ideas"></div>
+
+  <a class="go off" id="go" href="#" target="_blank" rel="noopener">Go</a>
+  <p class="how">GitHub opens with your words filled in. Press <b>Create</b> there. Your reel shows up below in about <b id="mins">30</b> minutes.</p>
+
+  <h2 id="jobsH" hidden>Being made</h2>
+  <div id="jobs"></div>
+
+  <h2>Your reels</h2>
+  <div id="reels"><p class="empty">Loading…</p></div>
+
+  <footer>Free: runs on GitHub's computers with free, open tools. Only you can start a reel.
+    <a id="repo" href="#">The code</a></footer>
+</main>
+<script>
+(function () {
+  // Where this page lives: OWNER.github.io/REPO/
+  var host = location.hostname.split('.')[0];
+  var owner = /github\.io$/.test(location.hostname) ? host : 'thearshrai';
+  var repo = (location.pathname.split('/').filter(Boolean)[0]) || 'reel-maker';
+  if (!/github\.io$/.test(location.hostname)) repo = 'reel-maker';
+  var gh = 'https://github.com/' + owner + '/' + repo;
+  document.getElementById('repo').href = gh;
+
+  var IDEAS = {
+    'zoo-body': ['how is an elephant built', 'why does a penguin waddle', 'owl that turns its head', 'how is a shark built', 'why do flamingos stand on one leg'],
+    'bonjoops': ['the word avocat', 'poisson or poison', 'ordering coffee in Paris', 'the word glace', 'surprise me']
+  };
+  var HINT = {
+    'zoo-body': 'Which animal? For example: how is a giraffe built',
+    'bonjoops': 'Which French word or moment? For example: the word avocat'
+  };
+  var MINS = { 'zoo-body': '30', 'bonjoops': '15' };
+  var page = localStorage.getItem('rm_page') || 'zoo-body';
+  var box = document.getElementById('prompt');
+  var go = document.getElementById('go');
+  box.value = localStorage.getItem('rm_prompt_' + page) || '';
+
+  function setPage(p) {
+    page = p; localStorage.setItem('rm_page', p);
+    document.querySelectorAll('.pick button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.page === p); });
+    box.placeholder = HINT[p];
+    box.value = localStorage.getItem('rm_prompt_' + p) || '';
+    document.getElementById('mins').textContent = MINS[p];
+    var ideas = document.getElementById('ideas'); ideas.innerHTML = '';
+    IDEAS[p].forEach(function (t) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+      b.onclick = function () { box.value = t; update(); };
+      ideas.appendChild(b);
+    });
+    update();
+  }
+  function update() {
+    var t = box.value.trim();
+    localStorage.setItem('rm_prompt_' + page, box.value);
+    var name = page === 'zoo-body' ? 'Zoo Body' : 'Bonjoops';
+    var title = 'Reel: ' + name + ' - ' + (t.length > 60 ? t.slice(0, 57) + '...' : t);
+    var body = 'page: ' + page + '\nprompt:\n' + t + '\n\n---\nMade on the reel maker page. Press Create to start.';
+    go.href = gh + '/issues/new?labels=reel&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+    go.classList.toggle('off', !t);
+  }
+  document.querySelectorAll('.pick button').forEach(function (b) { b.onclick = function () { setPage(b.dataset.page); }; });
+  box.addEventListener('input', update);
+  go.addEventListener('click', function () { setTimeout(loadJobs, 20000); });
+  setPage(page);
+
+  function esc(s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function ago(iso) { var m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? 'just now' : m + ' min ago'; }
+
+  var busy = false;
+  function loadJobs() {
+    fetch('https://api.github.com/repos/' + owner + '/' + repo + '/issues?labels=reel&state=open&per_page=10', { headers: { Accept: 'application/vnd.github+json' } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (list) {
+        list = (list || []).filter(function (i) { return !i.pull_request && i.user && i.user.login.toLowerCase() === owner.toLowerCase(); });
+        busy = list.length > 0;
+        document.getElementById('jobsH').hidden = !busy;
+        document.getElementById('jobs').innerHTML = list.map(function (i) {
+          return '<div class="job"><span class="dot"></span><div><a href="' + esc(i.html_url) + '" target="_blank" rel="noopener">' + esc(i.title.replace(/^Reel: /, '')) + '</a><br><small style="color:var(--muted)">started ' + ago(i.created_at) + '</small></div></div>';
+        }).join('');
+      }).catch(function () {});
+  }
+  var known = '';
+  function loadReels() {
+    fetch('reels.json?' + Date.now()).then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
+      var sig = JSON.stringify(list.map(function (r) { return r.id; }));
+      if (sig === known) return; known = sig;
+      var el = document.getElementById('reels');
+      if (!list.length) { el.innerHTML = '<p class="empty">No reels yet. Make your first one above.</p>'; return; }
+      el.innerHTML = list.map(function (r, n) {
+        var name = r.page === 'bonjoops' ? 'Bonjoops' : 'Zoo Body';
+        return '<div class="reel"><video controls playsinline preload="metadata" poster="' + esc(r.cover) + '" src="' + esc(r.video) + '"></video>' +
+          '<div class="info"><div class="t"><span class="tag ' + esc(r.page) + '">' + name + '</span>' + esc(r.title || r.prompt) + '</div>' +
+          '<div class="p">"' + esc(r.prompt) + '" · ' + esc(r.seconds) + ' s · made in ' + esc(r.minutes) + ' min</div>' +
+          '<div class="row"><a class="dl" href="' + esc(r.video) + '" download="' + esc(r.id) + '.mp4">Save video</a>' +
+          '<button type="button" data-n="' + n + '">Caption</button></div>' +
+          '<div class="cap" id="cap' + n + '">' + esc((r.caption || '') + (r.comment ? '\n\nPinned comment:\n' + r.comment : '')) + '</div></div></div>';
+      }).join('');
+      el.querySelectorAll('button[data-n]').forEach(function (b) {
+        b.onclick = function () {
+          var c = document.getElementById('cap' + b.dataset.n); var open = c.style.display === 'block';
+          c.style.display = open ? 'none' : 'block';
+          if (!open && navigator.clipboard) navigator.clipboard.writeText(c.textContent).then(function () { b.textContent = 'Copied'; }, function () {});
+        };
+      });
+    }).catch(function () { document.getElementById('reels').innerHTML = '<p class="empty">Could not load your reels. Pull down to try again.</p>'; });
+  }
+  loadJobs(); loadReels();
+  // GitHub lets a phone ask about 60 times an hour without signing in, so ask slowly.
+  var tick = 0;
+  setInterval(function () { tick++; loadReels(); if ((busy && tick % 3 === 0) || tick % 6 === 0) loadJobs(); }, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { loadJobs(); loadReels(); } });
+})();
+</script>
+</body>
+</html>
