@@ -77,10 +77,24 @@ jobs:
             ~/.cache/reel-models
           key: models-${{ env.OLLAMA_MODEL }}-kokoro1
 
-      - name: Get the free tools
-        run: bash maker/setup.sh
+      - name: Get the free tools (system)
+        timeout-minutes: 10
+        run: bash maker/setup.sh system
+
+      - name: Get the free tools (Python)
+        timeout-minutes: 20
+        run: bash maker/setup.sh python
+
+      - name: Get the free voice and emoji pictures
+        timeout-minutes: 10
+        run: bash maker/setup.sh voice
+
+      - name: Get the free script writer
+        timeout-minutes: 20
+        run: bash maker/setup.sh writer
 
       - name: Make the reel
+        timeout-minutes: 90
         run: python maker/run.py work/request.json
 
       - name: Save the reel to the page
